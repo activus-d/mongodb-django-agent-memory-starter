@@ -1,0 +1,41 @@
+# Human-readable app slug used by Agent Engine tooling.
+# `agentengine create` should rewrite this when generating a new app from the template.
+name: django-assistant
+# Python import path to the SDK App instance.
+# Format: <module path>:<variable name>. This template exposes `app` from
+# src/agent_django_assistant/main.py.
+entrypoint: agent_django_assistant.main:app
+framework: adk
+# Runtime feature flags controlled by agent.yaml, not .env. A key that is
+# present here wins over any ENABLE_* environment variable, so declaring memory
+# keeps ambient environment state from switching it on behind your back.
+# Set memory to true to enable long-term profile memory; VOYAGE_API_KEY must be
+# present in .env when memory is enabled.
+features:
+    durable_workflow: true
+    memory: false
+# Tool placement and pass-through secrets. This template's tools are all
+# remote-capable, so they run in the tool sandbox.
+sandboxes:
+    agent:
+        secrets: ["*"]
+        tools: []
+        # The model is the only outside host the agent calls.
+        network:
+            egress:
+                - fqdn: openrouter.ai
+                  ports: [443]
+    tool:
+        secrets: ["*"]
+        tools:
+            - get_current_date
+            - search_help_articles
+        network:
+            egress:
+                - fqdn: openrouter.ai
+                  ports: [443]
+# Each chat holds a pair of sandboxes. Release an idle pair after 30 seconds
+# (default 600 s) so a new chat is less likely to find them all in use.
+scaling:
+    agent_idle_ttl_seconds: 30
+version: 0.1.0

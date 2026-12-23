@@ -1,0 +1,96 @@
+{% extends "assistant/base.html" %}
+
+{% block content %}
+<div class="chat">
+  <header>
+    <div class="avatar" aria-hidden="true">I</div>
+    <div>
+      <h1>Ivy from Juniper &amp; Pine</h1>
+      <p>AI support assistant</p>
+    </div>
+    <form method="post" action="{% url 'new_chat' %}">
+      {% csrf_token %}
+      <button type="submit">New chat</button>
+    </form>
+  </header>
+
+  <div id="messages" aria-live="polite">
+    <div class="bubble agent">Hi, I'm Ivy. Ask me about shipping, returns, or payments.</div>
+    {# Render the saved messages Django loaded for this conversation. #}
+    {% for message in chat_messages %}
+      <div class="bubble {{ message.role }}">{{ message.text }}</div>
+    {% endfor %}
+  </div>
+
+  <form id="composer" method="post" action="{% url 'send_message' %}">
+    {% csrf_token %}
+    <input
+      id="message" name="message" aria-label="Message"
+      placeholder="Type a message..." autocomplete="off" required
+    >
+    <button id="send" type="submit">Send</button>
+  </form>
+</div>
+
+<script>
+  const messages = document.getElementById("messages");
+  const composer = document.getElementById("composer");
+  const input = document.getElementById("message");
+  const sendButton = document.getElementById("send");
+  const csrfToken = composer.elements.csrfmiddlewaretoken.value;
+
+  function addMessage(text, className) {
+    const item = document.createElement("div");
+    item.className = className;
+    // Display the text without treating it as HTML.
+    item.textContent = text;
+    messages.appendChild(item);
+    messages.scrollTop = messages.scrollHeight;
+    return item;
+  }
+
+  composer.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const text = input.value.trim();
+    if (!text || sendButton.disabled) return;
+
+    const question = addMessage(text, "bubble user");
+    const waiting = addMessage("Ivy is typing...", "typing");
+    // Wait for the current reply before allowing another submission.
+    input.readOnly = true;
+    sendButton.disabled = true;
+
+    try {
+      // Send the question and Django's CSRF token without reloading the page.
+      const response = await fetch(composer.action, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRFToken": csrfToken,
+        },
+        body: JSON.stringify({message: text}),
+      });
+
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || "The assistant is unavailable.");
+      }
+
+      waiting.remove();
+      addMessage(data.reply, "bubble agent");
+      input.value = "";
+    } catch (error) {
+      // Leave the question in the input so the visitor can retry.
+      waiting.remove();
+      question.remove();
+      addMessage(error.message || "Couldn't send the message. Try again.", "notice");
+    } finally {
+      sendButton.disabled = false;
+      input.readOnly = false;
+      input.focus();
+    }
+  });
+
+  messages.scrollTop = messages.scrollHeight;
+</script>
+{% endblock %}

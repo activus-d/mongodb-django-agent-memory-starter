@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Juniper &amp; Pine support{% endblock %}</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #f4f6f8; color: #1c2025; }
+    .chat { display: flex; flex-direction: column; height: 100dvh; max-width: 44rem; margin: 0 auto; background: #fff; }
+    header { display: flex; align-items: center; gap: 0.75rem; padding: 0.9rem 1rem; border-bottom: 1px solid #e3e7eb; }
+    .avatar { width: 2.25rem; height: 2.25rem; border-radius: 50%; background: #00684a; color: #fff; display: grid; place-items: center; font-weight: 600; }
+    header h1 { font-size: 1rem; margin: 0; }
+    header p { font-size: 0.8rem; margin: 0; color: #5c6c75; }
+    header form { margin-left: auto; }
+    header button { border: 1px solid #c1c7c6; background: #fff; border-radius: 999px; padding: 0.4rem 0.9rem; cursor: pointer; }
+    #messages { flex: 1; overflow-y: auto; padding: 1rem; display: flex; flex-direction: column; gap: 0.5rem; }
+    .bubble { max-width: 80%; padding: 0.6rem 0.9rem; border-radius: 1rem; line-height: 1.4; white-space: pre-wrap; word-wrap: break-word; }
+    .agent { align-self: flex-start; background: #eef1f3; border-bottom-left-radius: 0.25rem; }
+    .user { align-self: flex-end; background: #00684a; color: #fff; border-bottom-right-radius: 0.25rem; }
+    .notice { align-self: center; font-size: 0.85rem; color: #8a1c1c; background: #fdecec; padding: 0.4rem 0.8rem; border-radius: 0.5rem; }
+    .typing { align-self: flex-start; color: #5c6c75; font-size: 0.85rem; padding: 0.3rem 0.9rem; }
+    .typing span { animation: blink 1.2s infinite; }
+    .typing span:nth-child(2) { animation-delay: 0.2s; }
+    .typing span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes blink { 0%, 80%, 100% { opacity: 0.2; } 40% { opacity: 1; } }
+    #composer { display: flex; gap: 0.5rem; padding: 0.75rem 1rem; border-top: 1px solid #e3e7eb; }
+    #composer input { flex: 1; font-size: 1rem; padding: 0.7rem 0.9rem; border: 1px solid #c1c7c6; border-radius: 999px; }
+    #composer button { font-size: 1rem; padding: 0 1.1rem; border: 0; border-radius: 999px; background: #00684a; color: #fff; cursor: pointer; }
+    #composer button:disabled { background: #9fb8b0; cursor: wait; }
+  </style>
+</head>
+<body>
+  {% block content %}{% endblock %}
+</body>
+</html>
