@@ -1,6 +1,7 @@
 import base64
 import json
 import os
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -8,6 +9,7 @@ import urllib.request
 
 BASE = "https://agentengine.mongodb.com/api/v1"
 _token = {"value": None, "expires": 0.0}
+_token_lock = threading.Lock()
 
 
 def _post(url, data, headers, timeout):
@@ -20,22 +22,25 @@ def _post(url, data, headers, timeout):
 
 
 def access_token():
-    if _token["value"] and time.time() < _token["expires"]:
-        return _token["value"]
+    # Let one request fetch the token while the others wait for it. Without the
+    # lock, visitors who arrive together can hit the token service's rate limit.
+    with _token_lock:
+        if _token["value"] and time.time() < _token["expires"]:
+            return _token["value"]
 
-    # Exchange the service account credentials for a bearer token.
-    pair = f"{os.environ['AE_CLIENT_ID']}:{os.environ['AE_CLIENT_SECRET']}"
-    credentials = base64.b64encode(pair.encode()).decode()
-    body = _post(
-        f"{BASE}/oauth/token",
-        urllib.parse.urlencode({"grant_type": "client_credentials"}).encode(),
-        {"Authorization": f"Basic {credentials}"},
-        30,
-    )
-    _token["value"] = body["access_token"]
-    # Treat the token as expired one minute early.
-    _token["expires"] = time.time() + body["expires_in"] - 60
-    return _token["value"]
+        # Exchange the service account credentials for a bearer token.
+        pair = f"{os.environ['AE_CLIENT_ID']}:{os.environ['AE_CLIENT_SECRET']}"
+        credentials = base64.b64encode(pair.encode()).decode()
+        body = _post(
+            f"{BASE}/oauth/token",
+            urllib.parse.urlencode({"grant_type": "client_credentials"}).encode(),
+            {"Authorization": f"Basic {credentials}"},
+            30,
+        )
+        _token["value"] = body["access_token"]
+        # Treat the token as expired one minute early.
+        _token["expires"] = time.time() + body["expires_in"] - 60
+        return _token["value"]
 
 
 def invoke(message, session_id):
