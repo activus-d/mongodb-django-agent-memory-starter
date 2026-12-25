@@ -27,7 +27,7 @@ def build_agent() -> LlmAgent:
     logger.info("Building django-assistant agent")
     return LlmAgent(
         name="ivy",
-        description="Customer support assistant for the Juniper & Pine online store.",
+        description="Customer support agent for the Juniper & Pine online store.",
         instruction=SYSTEM_PROMPT.strip(),
         model=app.llm(build_llm()),
         tools=app.tools(),

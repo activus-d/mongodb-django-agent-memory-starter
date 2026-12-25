@@ -1,7 +1,7 @@
 [project]
 name = "django-assistant"
 version = "0.1.0"
-description = "Ivy, the customer support assistant for Juniper & Pine"
+description = "Ivy, the customer support agent for Juniper & Pine"
 readme = "README.md"
 requires-python = ">=3.11"
 license = {text = "Apache-2.0"}

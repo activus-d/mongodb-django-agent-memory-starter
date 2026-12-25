@@ -1,6 +1,6 @@
 # Django AI Agent Memory: Starter App
 
-This is the starting app for the tutorial *Give Your Django App's Agent Long-Term Memory*. Ivy, an artificial intelligence (AI) support assistant, answers from help articles but forgets you in a new chat. The tutorial gives her that memory.
+This is the starting app for the tutorial *Give Your Django App's Agent Long-Term Memory*. Ivy, an artificial intelligence (AI) support agent, answers from help articles but forgets you in a new chat. The tutorial gives her that memory.
 
 Ivy works for Juniper & Pine, a fictional online home goods store. Django saves chats and help articles in MongoDB Atlas, and Ivy runs on MongoDB Agent Engine.
 
