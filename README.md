@@ -20,7 +20,7 @@ You need a paid Atlas cluster, two service keys, and the following tools:
 
 - Git and Python 3.12 or later
 - A [MongoDB Atlas project](https://www.mongodb.com/cloud/atlas/register) with an M10 cluster or higher
-- The [Agent Engine command-line interface (CLI)](https://www.mongodb.com/docs/agentengine/build/install-authenticate/), version 0.1.129, installed and signed in
+- The [Agent Engine command-line interface (CLI)](https://www.mongodb.com/docs/agentengine/build/install-authenticate/), installed and signed in
 - An [OpenRouter application programming interface (API) key](https://openrouter.ai/settings/keys) with credits, because Ivy uses the paid Claude Haiku 5.5 model
 - A [Voyage AI API key](https://www.mongodb.com/docs/voyageai/) for the memory steps in the tutorial
 
@@ -30,7 +30,7 @@ A Flex cluster can't run the finished app. It allows [10 search indexes](https:/
 
 ## Set Up Django and Load the Articles
 
-Django needs a database user, your computer on the access list, and a connection string. In Atlas, go to **SECURITY > Database & Network Access**. Create a database user and add your current Internet Protocol (IP) address to the IP access list. Then copy the cluster's Python driver connection string.
+Django needs a database user, your computer on the access list, and a connection string. In Atlas, go to **SECURITY > Database & Network Access > Database Users** and create a database user. Then go to **SECURITY > Database & Network Access > IP Access List** and add your current Internet Protocol (IP) address. Finally, copy the cluster's Python driver connection string.
 
 Clone the repository, create a virtual environment, and install the dependencies:
 
@@ -76,7 +76,7 @@ Connect the workspace to your cluster. Keep the existing connection string when 
 agentengine atlas setup
 ```
 
-Check the connection before you deploy. The Atlas link should show `linked`, and egress sync should show `ok`. Egress sync lets Agent Engine reach your cluster, and it can take several minutes.
+Check the connection before you deploy. The Atlas link should show `linked`, and `egress sync` should show `ok`. The `egress sync` process lets Agent Engine reach your cluster, and it can take several minutes.
 
 ```bash
 agentengine atlas status
@@ -100,7 +100,7 @@ agentengine service-account create django-chat \
   --json
 ```
 
-Copy the `client_secret` when the command prints it, because it appears only once. Save `atlas_service_account_id` for cleanup.
+Save `atlas_service_account_id` for cleanup.
 
 Fill in `django-site/.env` with the following values:
 
@@ -109,13 +109,18 @@ Fill in `django-site/.env` with the following values:
 | `AE_CLIENT_ID` | `service_account.client_id` from the command output |
 | `AE_CLIENT_SECRET` | `client_secret` from the command output |
 | `AE_PROJECT_ID` | `service_account.project_id` from the command output |
-| `AE_WORKSPACE_ID` | `workspace_id` from `.agentengine/state.json` in the agent folder |
+| `AE_WORKSPACE_ID` | `workspace_id` from `agents/django-assistant/.agentengine/state.json` |
 
-Start the development server. Use the `--insecure` flag only on your own computer:
+Return to `django-site` and activate the virtual environment:
 
 ```bash
 cd ../../django-site
 source .venv/bin/activate
+```
+
+Start the development server. Use the `--insecure` flag only on your own computer:
+
+```bash
 python manage.py runserver --insecure
 ```
 
@@ -131,19 +136,18 @@ If you see "The assistant is busy", wait one minute and send the message again. 
 
 ## Clean Up
 
-Delete the resources you created to stop the charges. Run these commands from the agent folder, using the values in `django-site/.env`:
+Delete the resources you created to stop the charges. Run these commands from the agent folder, using the values in `django-site/.env`. For `<context-name>`, run `agentengine context list`. Copy the `NAME` from the row whose `PROJECT` column shows your `AE_PROJECT_ID`:
 
 ```bash
 agentengine workspace delete <workspace-id> --yes
-agentengine service-account delete <client-id> --context <project-id>
-agentengine secret delete MONGODB_URI --project-scope --context <project-id>
-agentengine secret delete LLM_API_KEY --project-scope --context <project-id>
+agentengine service-account delete <client-id> --context <context-name>
+agentengine secret delete MONGODB_URI --project-scope --context <context-name>
+agentengine secret delete LLM_API_KEY --project-scope --context <context-name>
 ```
 
 Then finish the cleanup:
 
 - Delete the cluster in Atlas.
-- Go to **SECURITY > Project Identity & Access > Applications > Service Accounts** and revoke the paired account.
 - Turn off **Atlas service account pairing** in the Agent Engine **Project Settings**.
-- Go to **SECURITY > Database & Network Access** and remove the IP access entries you no longer need.
+- Go to **SECURITY > Database & Network Access > IP Access List** and remove the entries you no longer need.
 - Revoke any API key you created only for this app.
